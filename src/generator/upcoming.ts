@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import path from "node:path";
 import type { Match } from "../scraper/scraper.js";
+import { resolveMatchDate } from "../matches/dates.js";
 import { getCompetitionLabel } from "../matches/competitionLabels.js";
 import {
   WIDTH,
@@ -41,9 +42,8 @@ export function getAdversaireFontSize(name: string): number {
 }
 
 export function getDayLabel(dateStr: string): string {
-  const [d = 1, m = 1] = dateStr.split("/").map(Number);
-  const date = new Date(new Date().getFullYear(), m - 1, d);
-  return JOURS[date.getDay()] ?? "";
+  const date = resolveMatchDate(dateStr, new Date());
+  return date ? (JOURS[date.getDay()] ?? "") : "";
 }
 
 function buildLogoWithBackground(logo: Buffer): Promise<Buffer> {
