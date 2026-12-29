@@ -1,194 +1,58 @@
-# ffvb-visuals
+# FFVB Visuals
 
 [![PR Checks](https://github.com/Hedi-Mokhtar/ffvb-visuals/actions/workflows/pr-check.yml/badge.svg)](https://github.com/Hedi-Mokhtar/ffvb-visuals/actions/workflows/pr-check.yml)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Hedi-Mokhtar_ffvb-visuals&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Hedi-Mokhtar_ffvb-visuals)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Hedi-Mokhtar_ffvb-visuals&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Hedi-Mokhtar_ffvb-visuals)
-[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=Hedi-Mokhtar_ffvb-visuals&metric=bugs)](https://sonarcloud.io/summary/new_code?id=Hedi-Mokhtar_ffvb-visuals)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=Hedi-Mokhtar_ffvb-visuals&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=Hedi-Mokhtar_ffvb-visuals)
-![Node.js](https://img.shields.io/badge/node-22-brightgreen?logo=node.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)
-![pnpm](https://img.shields.io/badge/pnpm-10.30-orange?logo=pnpm)
 
-> Automated visual generator for **Sport Joie Lille** — scrapes match schedules and results from the FFVB website and produces ready-to-post social media images.
+FFVB Visuals generates volleyball match graphics from the French Volleyball Federation's club schedule. It was built for Sport Joie Lille to reduce the weekly work of copying fixture details and scores into social media graphics.
 
----
+## Example output
 
-## Overview
+| Upcoming match                                                                                              | Results recap                                                                     |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| ![Sport Joie Lille home match announcement with opponent, date, time and venue](docs/examples/upcoming.png) | ![Senior team results recap showing two sample scores](docs/examples/results.png) |
 
-`ffvb-visuals` fetches the weekly volleyball match data for Sport Joie Lille from the [FFVB](https://www.ffvb.org) (Fédération Française de Volley-Ball) website and generates two types of visuals:
+These 630 × 1120 PNGs use fictional opponents and scores. To regenerate them locally, run `node --import tsx docs/examples/generate.ts docs/examples` from the repository root.
 
-- **Upcoming matches** — a clean announcement card with date, time, venue, and opponent
-- **Results** — a recap card showing scores for all played matches, grouped by category (Seniors, Jeunes, Compét. Loisir)
+## Getting started
 
-Images are generated using [Sharp](https://sharp.pixelplumbing.com/) with SVG composition and are output as PNG files ready to be shared on social media.
-
----
-
-## Example Output
-
-| Upcoming match                               | Results                                  |
-| -------------------------------------------- | ---------------------------------------- |
-| ![Upcoming](./output/upcoming_DLB_24-02.png) | ![Results](./output/results_seniors.png) |
-
----
-
-## Project Structure
-
-```.
-├── .github/
-│   ├── dependabot.yml
-│   └── workflows/
-│       └── pr-check.yml
-├── src/
-│   ├── api/
-│   │   ├── index.ts               # API entry point
-│   │   ├── server.ts              # Express app
-│   │   ├── server.test.ts         # API integration tests
-│   │   └── routes/
-│   │       └── matches.ts         # /matches route handlers
-│   ├── generator/
-│   │   ├── helpers.ts             # Shared SVG helpers & constants
-│   │   ├── helpers.test.ts
-│   │   ├── upcoming.ts            # Generates "upcoming match" visuals
-│   │   ├── upcoming.test.ts
-│   │   ├── results.ts             # Generates "results" visuals
-│   │   ├── results.test.ts
-│   │   └── index.ts               # Generator entry point
-│   ├── matches/
-│   │   ├── categories.ts          # Match category definitions
-│   │   ├── categories.test.ts
-│   │   ├── competitionLabels.ts   # Human-readable competition name mapping
-│   │   ├── competitionLabels.test.ts
-│   │   ├── groupMatches.ts        # Groups upcoming matches by competition/date
-│   │   └── groupMatches.test.ts
-│   ├── scraper/
-│   │   ├── scraper.ts             # FFVB scraper (axios + cheerio)
-│   │   ├── scraper.test.ts
-│   │   └── fixtures/
-│   │       └── ffvb-response.html # HTML fixture for scraper tests
-│   ├── config.ts                  # Club ID & base URL config
-│   └── index.ts                   # Main CLI entry point
-├── sonar-project.properties
-├── vitest.config.ts
-└── tsconfig.json
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) >= 22
-- [pnpm](https://pnpm.io/) >= 10
-
-### Installation
+Use Node.js 22.13+ within the 22.x release line (CI uses Node 22) and pnpm 10.30.0, as pinned in `package.json`.
 
 ```bash
-pnpm install
-```
-
-### Configuration
-
-Edit `src/config.ts` to set your club ID and the FFVB base URL:
-
-```typescript
-export const config = {
-  baseUrl: "https://www.ffvb.org/...",
-  clubId: "YOUR_CLUB_ID",
-};
-```
-
----
-
-## Usage
-
-### Generate visuals for the current week
-
-```bash
+pnpm install --frozen-lockfile
 pnpm start
 ```
 
-This will:
+The CLI requests adjacent FFVB schedule pages, filters the current and previous calendar weeks, then writes current-week announcements and previous-week results to `output/`. Results are grouped by recognized senior, youth and recreational competition codes. The CLI needs network access to the FFVB schedule. For a network-free rendering check, use the example command above. Run it from the repository root so it can initialize the output directory.
 
-1. Scrape upcoming and played matches for the current week from FFVB
-2. Generate PNG images in the `output/` directory
+| Environment variable | Purpose                                | Default                      |
+| -------------------- | -------------------------------------- | ---------------------------- |
+| `CLUB_ID`            | FFVB club identifier                   | `0593506` (Sport Joie Lille) |
+| `FFVB_SAISON`        | Season selector passed through to FFVB | Empty                        |
+| `PORT`               | Express listening port                 | `3000`                       |
 
-### Start the API server
+Set variables in your shell before starting the process. The renderers still use Sport Joie Lille branding and team-name rules when a different club ID is supplied.
+
+## Match data API
+
+Run `pnpm run:server` to start the Express server.
+
+| Endpoint                | Returns                                                   |
+| ----------------------- | --------------------------------------------------------- |
+| `GET /matches/upcoming` | Parsed rows from the FFVB request for the current Monday  |
+| `GET /matches/results`  | Parsed rows from the FFVB request for the previous Monday |
+
+Successful responses use `{ "success": true, "data": [...] }`. Rows include the competition, date, time, home and away teams and a `joue` flag. Venue and scores appear when available. Upstream failures return HTTP 500. The endpoints return match data directly. Weekly filtering, category grouping and PNG generation belong to the CLI.
+
+## Development
 
 ```bash
-pnpm dev
+pnpm lint
+pnpm format:check
+pnpm test --run
+pnpm build
 ```
 
-The API server exposes endpoints to trigger generation on demand — useful for integrations or automation.
-
----
-
-## Scripts
-
-| Command             | Description                        |
-| ------------------- | ---------------------------------- |
-| `pnpm start`        | Run the main generator             |
-| `pnpm dev`          | Start the API server in watch mode |
-| `pnpm build`        | Compile TypeScript to JavaScript   |
-| `pnpm test`         | Run all tests with Vitest          |
-| `pnpm lint`         | Lint with ESLint                   |
-| `pnpm format:check` | Check formatting with Prettier     |
-
----
-
-## How It Works
-
-### 1. Scraping
-
-The scraper (`src/scraper/scraper.ts`) fetches the FFVB results page for a given week using the club's ID and a Unix timestamp pointing to the Monday of that week. The response is ISO-8859-1 encoded HTML, which is decoded and parsed with [Cheerio](https://cheerio.js.org/).
-
-Each table row is parsed into a `Match` object:
-
-```typescript
-interface Match {
-  competition: string;
-  date: string;
-  heure: string;
-  domicile: string;
-  exterieur: string;
-  scoreDomicile?: string;
-  scoreExterieur?: string;
-  joue: boolean;
-}
-```
-
-### 2. Categorisation
-
-Matches are classified into three categories — `seniors`, `jeunes`, `competlib` — based on the competition name. Each category gets its own results visual.
-
-### 3. Image Generation
-
-Visuals are composed using Sharp:
-
-- A base SVG is built as a string with all text, shapes, and layout
-- The club logo (with a white circular background) is overlaid as a separate layer
-- The final image is exported as a PNG to the `output/` directory
-
----
-
-## CI/CD
-
-Pull requests to `main` are validated by the **PR Checks** workflow (`.github/workflows/pr-check.yaml`):
-
-- ✅ Lint (ESLint)
-- ✅ Format check (Prettier)
-- ✅ Tests (Vitest)
-- ✅ Build (TypeScript)
-
----
-
-## Architecture Notes
-
-The project is currently structured with both a legacy `src/imageGenerator.ts` at the root of `src/` and a refactored `src/generator/` module. The generator module (`upcoming.ts`, `results.ts`, `helpers.ts`) is the active implementation — `imageGenerator.ts` can be removed once all call sites have been migrated.
-
----
+`pnpm build` checks TypeScript without emitting JavaScript. Vitest covers the scraper with an HTML fixture, match processing, generator logic and Express responses. See the [architecture notes](docs/architecture.md) for the pipeline and [roadmap](docs/roadmap.md) for planned work.
 
 ## License
 
-MIT
+Package metadata declares ISC. A full license text has yet to be added to the repository.

@@ -1,5 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
+import { resolveMatchDate } from "../matches/dates.js";
 import { config } from "../config.js";
 
 export interface Match {
@@ -67,27 +68,24 @@ export function parseMatches(html: string): Match[] {
 
 export function getMondayTimestamp(weekOffset: number): number {
   const now = new Date();
-  const day = now.getUTCDay();
-  const diffToMonday = day === 0 ? -6 : 1 - day;
+  const monday = new Date(now);
+  const diffToMonday = now.getDay() === 0 ? -6 : 1 - now.getDay();
 
-  const mondayUTC = new Date(
-    Date.UTC(
-      now.getUTCFullYear(),
-      now.getUTCMonth(),
-      now.getUTCDate() + diffToMonday + (weekOffset - 1) * 7,
-      23,
-      0,
-      0,
-      0
-    )
-  );
+  monday.setDate(now.getDate() + diffToMonday + weekOffset * 7);
+  monday.setHours(0, 0, 0, 0);
 
-  return Math.floor(mondayUTC.getTime() / 1000);
+  return Math.floor(monday.getTime() / 1000);
 }
 
 export async function fetchMatches(weekOffset: number): Promise<Match[]> {
   const timestamp = getMondayTimestamp(weekOffset);
-  const url = `${config.baseUrl}?aff_semaine=SUI&date_jour=${timestamp}&cnclub=${config.clubId}`;
+  const params = new URLSearchParams({
+    aff_semaine: "SUI",
+    date_jour: String(timestamp),
+    cnclub: config.clubId,
+    saison: config.saison ?? "",
+  });
+  const url = `${config.baseUrl}?${params.toString()}`;
 
   const { data } = await axios.get(url, { responseType: "arraybuffer" });
   const decoded = new TextDecoder("iso-8859-1").decode(data);
@@ -108,9 +106,10 @@ function filterByWeek(matches: Match[], mondayOffset: number): Match[] {
   sunday.setHours(23, 59, 59, 999);
 
   return matches.filter((match) => {
-    const [d = 1, m = 1] = match.date.split("/").map(Number);
-    const matchDate = new Date(now.getFullYear(), m - 1, d);
-    return matchDate >= monday && matchDate <= sunday;
+    const matchDate = resolveMatchDate(match.date, monday);
+    return (
+      matchDate !== undefined && matchDate >= monday && matchDate <= sunday
+    );
   });
 }
 
