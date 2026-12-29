@@ -55,4 +55,6 @@ pnpm build
 
 ## License
 
-Package metadata declares ISC. A full license text has yet to be added to the repository.
+The project software is licensed under the [ISC License](LICENSE).
+
+The Sport Joie Lille logo in `assets/logo.png` also appears in the example graphics. The scraper test fixture contains HTML from the Fédération Française de Volley-Ball (FFVB). These materials are outside the scope of the software license. Check the applicable permissions and attribution requirements before redistributing them.
