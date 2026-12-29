@@ -3,11 +3,13 @@
   "type": "module",
   "version": "1.0.0",
   "description": "Automated visuals for FFVB events",
-  "main": "index.js",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
   "scripts": {
     "start": "tsx src/index.ts",
     "test": "vitest --coverage",
-    "lint": "eslint src/**/*.ts",
+    "lint": "eslint \"{src,docs}/**/*.ts\"",
     "format:check": "prettier --check .",
     "build": "tsc --noEmit",
     "run:server": "tsx src/api/index.ts"

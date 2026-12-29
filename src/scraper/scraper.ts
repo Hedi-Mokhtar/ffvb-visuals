@@ -1,5 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
+import { resolveMatchDate } from "../matches/dates.js";
 import { config } from "../config.js";
 
 export interface Match {
@@ -105,9 +106,10 @@ function filterByWeek(matches: Match[], mondayOffset: number): Match[] {
   sunday.setHours(23, 59, 59, 999);
 
   return matches.filter((match) => {
-    const [d = 1, m = 1] = match.date.split("/").map(Number);
-    const matchDate = new Date(now.getFullYear(), m - 1, d);
-    return matchDate >= monday && matchDate <= sunday;
+    const matchDate = resolveMatchDate(match.date, monday);
+    return (
+      matchDate !== undefined && matchDate >= monday && matchDate <= sunday
+    );
   });
 }
 
