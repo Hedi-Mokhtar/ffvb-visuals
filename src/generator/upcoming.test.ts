@@ -57,6 +57,16 @@ it("returns a consistent label with the JS date", () => {
   expect(getDayLabel("10/03")).toBe(expected);
 });
 
+it("uses the upcoming calendar year for a January fixture in the current week", () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date(2024, 11, 31, 12));
+    expect(getDayLabel("05/01")).toBe("DIM");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 describe("generateUpcomingVisual", () => {
   const baseMatch: Match & { adversaires: string[] } = {
     competition: "PFA - PRE-NATIONALE FEMININES",
