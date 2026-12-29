@@ -257,3 +257,36 @@ describe("filterLastWeek", () => {
     expect(result).toHaveLength(3);
   });
 });
+
+describe("week filtering across New Year", () => {
+  afterEach(() => vi.useRealTimers());
+
+  const matches = ["30/12", "05/01", "06/01", "32/12"].map((date): Match => ({
+    competition: "PFA",
+    date,
+    heure: "18:00",
+    domicile: "LILLE SJ",
+    exterieur: "TEAM B",
+    joue: false,
+  }));
+
+  it("keeps December and January fixtures in the current week", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2024, 11, 31, 12));
+
+    expect(filterCurrentWeek(matches).map(({ date }) => date)).toEqual([
+      "30/12",
+      "05/01",
+    ]);
+  });
+
+  it("keeps the previous December fixtures when run in January", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2025, 0, 7, 12));
+
+    expect(filterLastWeek(matches).map(({ date }) => date)).toEqual([
+      "30/12",
+      "05/01",
+    ]);
+  });
+});
